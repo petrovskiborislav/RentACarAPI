@@ -1,0 +1,101 @@
+Endpoints list + where JWT is needed (based on our current solution)
+Assumptions:
+•	You’ll use JWT for identity (sub = Id) and include role claims (Admin, Employee, Customer).
+•	Anything that works with “current user” (/me, /mine) requires JWT.
+•	Admin/employee operations should require JWT + role.
+---
+Public (no JWT)
+Auth
+•	POST /api/auth/register
+•	POST /api/auth/login
+Public read-only catalogs (optional to keep public)
+•	GET /api/locations
+•	GET /api/locations/{id}
+•	GET /api/car-categories
+•	GET /api/car-categories/{id}
+•	GET /api/cars
+•	GET /api/cars/{id}
+•	GET /api/cars/available?from=&to=&pickupLocationId=
+•	GET /api/extra-services
+•	GET /api/extra-services/{id}
+•	GET /api/tariff-plans
+•	GET /api/tariff-plans/{id}
+(You can lock these down later, but they’re commonly public.)
+---
+Requires JWT (any authenticated user)
+Current user profile
+•	GET /api/users/me
+•	PUT /api/users/me (if you add it)
+“Mine” endpoints
+•	GET /api/reservations/mine
+•	GET /api/rentals/mine
+•	GET /api/payments/mine
+Favorites (Customer)
+•	GET /api/users/me/favorites
+•	POST /api/users/me/favorites/{carId}
+•	DELETE /api/users/me/favorites/{carId}
+---
+Requires JWT + role-based authorization
+Users (admin-style management)
+•	GET /api/users — Admin
+•	GET /api/users/{id} — Admin
+•	POST /api/users — Admin (optional; usually only register is public)
+•	PUT /api/users/{id} — Admin (or Admin/Owner if you implement owner checks)
+•	PUT /api/users/{id}/activate — Admin
+•	PUT /api/users/{id}/deactivate — Admin
+Roles & assignments
+•	GET /api/roles — Admin
+•	POST /api/roles — Admin
+•	POST /api/users/{id}/roles/{roleId} — Admin
+•	DELETE /api/users/{id}/roles/{roleId} — Admin
+Locations (write)
+•	POST /api/locations — Admin
+•	PUT /api/locations/{id} — Admin
+•	DELETE /api/locations/{id} — Admin
+Car categories (write)
+•	POST /api/car-categories — Admin
+•	PUT /api/car-categories/{id} — Admin
+•	DELETE /api/car-categories/{id} — Admin
+Cars (write / operations)
+•	POST /api/cars — Admin
+•	PUT /api/cars/{id} — Admin
+•	PUT /api/cars/{id}/move — Employee or Admin
+•	PUT /api/cars/{id}/activate — Admin (optional)
+•	PUT /api/cars/{id}/deactivate — Admin (optional)
+Reservations (workflow)
+•	POST /api/reservations — Customer
+•	GET /api/reservations — Employee or Admin
+•	GET /api/reservations/{id} — Employee/Admin (or Owner via custom check)
+•	PUT /api/reservations/{id}/cancel — Customer (Owner) or Admin
+•	PUT /api/reservations/{id}/approve — Employee or Admin
+•	PUT /api/reservations/{id}/reject — Employee or Admin
+Rentals (workflow)
+•	GET /api/rentals — Employee or Admin
+•	GET /api/rentals/{id} — Employee/Admin (or Owner via custom check)
+•	POST /api/rentals — Employee or Admin
+•	PUT /api/rentals/{id}/finish — Employee or Admin
+•	PUT /api/rentals/{id}/cancel — Employee or Admin
+Payments (your DB is 1:1 payment per rental)
+•	GET /api/payments — Employee or Admin
+•	GET /api/payments/{id} — Employee/Admin (or Owner via custom check)
+•	POST /api/rentals/{id}/payment — Customer (Owner) OR Employee/Admin
+Extra services (write)
+•	POST /api/extra-services — Admin
+•	PUT /api/extra-services/{id} — Admin
+•	DELETE /api/extra-services/{id} — Admin
+Rental extra services (extras on a rental)
+•	GET /api/rentals/{id}/extra-services — Employee/Admin (or Owner via custom check)
+•	POST /api/rentals/{id}/extra-services — Employee/Admin (optionally Customer before start)
+•	PUT /api/rentals/{id}/extra-services/{extraServiceId} — Employee/Admin
+•	DELETE /api/rentals/{id}/extra-services/{extraServiceId} — Employee/Admin
+Car ↔ Tariff plans assignment (Admin)
+•	GET /api/cars/{id}/tariff-plans — public or authenticated (your choice)
+•	POST /api/cars/{id}/tariff-plans/{tariffPlanId} — Admin
+•	DELETE /api/cars/{id}/tariff-plans/{tariffPlanId} — Admin
+---
+Practical minimum to implement first
+If you want the fastest working secure slice:
+1.	POST /api/auth/register, POST /api/auth/login
+2.	GET /api/users/me
+3.	POST /api/reservations + GET /api/reservations/mine
+4.	Rentals/Payments after that
